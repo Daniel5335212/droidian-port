@@ -12,20 +12,15 @@ jobs:
       - name: Baixar rootfs genérico Droidian (Halium 11 / api30)
         run: |
           set -e
-          curl -L -o rootfs.zip \
+          curl -L -o droidian-rootfs-api30.zip \
             "https://images.droidian.org/droidian/droidian-bookworm-24/arm64/generic/rootfs-api30.zip"
-      - name: Extrair e partir em pedaços de 1.8 GB
-        run: |
-          set -e
-          unzip rootfs.zip data/rootfs.img -d extracted
-          split -b 1800M -d --numeric-suffixes=0 extracted/data/rootfs.img userdata.part
-          ls -la userdata.part*
-          sha256sum userdata.part* > SHA256SUMS.txt
+          ls -la droidian-rootfs-api30.zip
+          sha256sum droidian-rootfs-api30.zip > SHA256SUMS.txt
       - name: Publicar como pré-lançamento
         run: |
           set -e
           gh release delete droidian-userdata-teste -R "$GITHUB_REPOSITORY" --yes --cleanup-tag || true
           gh release create droidian-userdata-teste -R "$GITHUB_REPOSITORY" --prerelease \
             --title "Droidian userdata (genérico api30, teste)" \
-            --notes "Rootfs genérico do Droidian, Halium 11 / api30, sem adaptação específica pro guamp. Partido em pedaços de 1.8 GB (limite do GitHub é 2 GB). Junte com: cat userdata.part* > rootfs.img. Depois confira com sha256sum -c SHA256SUMS.txt. Pode não ligar a tela, o toque ou a rede." \
-            userdata.part* SHA256SUMS.txt
+            --notes "Rootfs genérico do Droidian, Halium 11 / api30 (já comprimido, cabe no limite de 2 GB). Sem adaptação específica pro guamp. Dentro do zip: data/rootfs.img, setup.sh, tools/busybox. Pode não ligar a tela, o toque ou a rede." \
+            droidian-rootfs-api30.zip SHA256SUMS.txt
