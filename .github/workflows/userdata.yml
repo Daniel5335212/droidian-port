@@ -1,0 +1,31 @@
+name: Gerar userdata do Droidian (genérico api30, teste)
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-22.04
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Baixar rootfs genérico Droidian (Halium 11 / api30)
+        run: |
+          set -e
+          curl -L -o rootfs.zip \
+            "https://images.droidian.org/droidian/droidian-bookworm-24/arm64/generic/rootfs-api30.zip"
+          unzip -l rootfs.zip | head -20
+      - name: Extrair
+        run: unzip rootfs.zip -d extracted
+      - name: Localizar o maior arquivo (a imagem)
+        run: |
+          F=$(find extracted -type f -printf '%s %p\n' | sort -nr | head -1 | cut -d' ' -f2-)
+          echo "achado: $F"
+          cp "$F" userdata.img || cp "$F" userdata.img.gz
+          ls -la userdata.img* 2>/dev/null || true
+      - name: Publicar como pré-lançamento
+        run: |
+          gh release create droidian-userdata-teste -R "$GITHUB_REPOSITORY" --prerelease \
+            --title "Droidian userdata (genérico api30, teste)" \
+            --notes "Rootfs genérico do Droidian, Halium 11 / api30, sem adaptação específica pro guamp. Pode não ligar a tela, o toque ou a rede. Risco por conta do beta tester." \
+            userdata.img* 2>&1 | tee /tmp/rel.log || (cat /tmp/rel.log; exit 1)
