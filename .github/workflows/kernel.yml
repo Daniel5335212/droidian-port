@@ -1,0 +1,37 @@
+name: Kernel Halium (guamp)
+on:
+  workflow_dispatch:
+  push:
+    paths: [kernel/**, .github/workflows/kernel.yml]
+jobs:
+  build:
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Ferramentas
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y clang lld llvm bc bison flex libssl-dev libelf-dev cpio \
+            gcc-aarch64-linux-gnu gcc-arm-linux-gnueabi
+      - name: Baixar kernel do LineageOS
+        run: git clone --depth 1 -b lineage-23.2 https://github.com/LineageOS/android_kernel_motorola_sm6225 src
+      - name: Compilar
+        run: |
+          cd src
+          M="make -j$(nproc) O=out ARCH=arm64 CC=clang LD=ld.lld AR=llvm-ar NM=llvm-nm OBJCOPY=llvm-objcopy
+             CLANG_TRIPLE=aarch64-linux-gnu- CROSS_COMPILE=aarch64-linux-gnu-
+             CROSS_COMPILE_ARM32=arm-linux-gnueabi- KCFLAGS=-w"
+          C=arch/arm64/configs
+          ARCH=arm64 scripts/kconfig/merge_config.sh -m -O . $C/vendor/bengal-perf_defconfig \
+            $C/vendor/ext_config/moto-bengal.config $C/vendor/ext_config/guamp-default.config \
+            ../kernel/halium.config
+          mkdir -p out && mv .config out/.config
+          $M olddefconfig
+          $M Image.gz dtbs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: kernel-guamp
+          path: |
+            src/out/.config
+            src/out/arch/arm64/boot/Image.gz
+            src/out/arch/arm64/boot/dts/**/*.dtb*
