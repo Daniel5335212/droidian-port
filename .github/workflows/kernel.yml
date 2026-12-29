@@ -14,7 +14,7 @@ jobs:
           sudo apt-get install -y clang lld llvm bc bison flex libssl-dev libelf-dev cpio \
             gcc-aarch64-linux-gnu gcc-arm-linux-gnueabi
       - name: Baixar kernel do LineageOS
-        run: git clone --depth 1 -b lineage-23.2 https://github.com/LineageOS/android_kernel_motorola_sm6225 src
+        run: git clone --depth 1 -b lineage-24.0 https://github.com/LineageOS/android_kernel_motorola_sm6225 src
       - name: Adicionar KernelSU-Next (branch legacy, kprobe)
         run: |
           cd src
