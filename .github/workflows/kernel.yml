@@ -46,6 +46,8 @@ jobs:
             ../kernel/halium.config
           mkdir -p out && mv .config out/.config
           $M olddefconfig
+          echo "--- opções de kexec/KernelSU na .config final ---"
+          grep -E "CONFIG_KEXEC|CONFIG_KSU|CONFIG_KPROBES=" out/.config || true
           $M Image.gz dtbs
       - uses: actions/upload-artifact@v4
         with:
