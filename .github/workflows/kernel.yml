@@ -19,6 +19,19 @@ jobs:
         run: |
           cd src
           curl -LSs "https://raw.githubusercontent.com/KernelSU-Next/KernelSU-Next/next/kernel/setup.sh" | bash -s legacy
+      - name: Corrigir conflito do cpu_soft_restart (kexec)
+        run: |
+          cd src
+          F=arch/arm64/include/asm/proc-fns.h
+          grep -q "^extern void cpu_reset(unsigned long addr)" "$F"
+          # Declaração antiga (hibernação), de 2 argumentos, não é chamada em
+          # nenhum lugar do arm64; colide com a cpu_soft_restart real (4
+          # argumentos) que o kexec usa em machine_kexec.c. Remove a antiga.
+          sed -i \
+            -e '/^extern void cpu_reset(unsigned long addr) __attribute__((noreturn));$/d' \
+            -e '/^void cpu_soft_restart(phys_addr_t cpu_reset,$/,+1d' \
+            "$F"
+          grep -n "cpu_soft_restart\|cpu_reset" "$F" || true
       - name: Compilar
         run: |
           cd src
