@@ -34,6 +34,13 @@ jobs:
           grep -n "cpu_soft_restart\|cpu_reset" "$F" || true
       - name: Adicionar path_umount (precisa do recurso de umount do KernelSU-Next)
         run: python3 kernel/patches/add_path_umount.py src
+      - name: Embutir firmware do touch (Himax) dentro do kernel
+        run: |
+          git clone --depth 1 https://github.com/TheMuppets/proprietary_vendor_motorola_guamp blobs
+          mkdir -p src/firmware
+          cp blobs/proprietary/vendor/firmware/hlt_Himax_firmware.bin src/firmware/
+          cp blobs/proprietary/vendor/firmware/hlt_Himax_mpfw.bin src/firmware/
+          ls -la src/firmware/
       - name: Compilar
         run: |
           cd src
