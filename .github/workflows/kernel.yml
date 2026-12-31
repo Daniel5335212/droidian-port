@@ -43,6 +43,12 @@ jobs:
           echo "--- opções de kexec na .config final ---"
           grep -E "CONFIG_KEXEC" out/.config || true
           $M Image.gz dtbs
+          echo "--- compilando os módulos (touch Himax e Wi-Fi) contra ESTE kernel ---"
+          $M modules
+          echo "--- .ko gerados ---"
+          find out -name "*.ko" | sort
+          mkdir -p out/modules_out
+          find out -name "*.ko" -exec cp {} out/modules_out/ \;
       - uses: actions/upload-artifact@v4
         with:
           name: kernel-guamp
@@ -50,3 +56,4 @@ jobs:
             src/out/.config
             src/out/arch/arm64/boot/Image.gz
             src/out/arch/arm64/boot/dts/**/*.dtb*
+            src/out/modules_out/*.ko
